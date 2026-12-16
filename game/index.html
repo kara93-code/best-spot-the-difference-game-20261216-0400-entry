@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERN ROW — 6 Corners, 54 Differences, One Night Market</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <header id="topbar">
+    <div id="brand">
+      <div id="game-title">LANTERN ROW</div>
+      <div id="game-subtitle">6 corners &middot; 54 differences &middot; one night market, seven minutes apart</div>
+    </div>
+    <nav id="scene-pips" aria-label="Market corners"></nav>
+    <div id="score-box">
+      <span id="score-label">SCORE</span>
+      <span id="score-value">0</span>
+    </div>
+  </header>
+
+  <section id="hud" aria-label="Hunt status">
+    <div class="hud-cell hud-scene">
+      <span class="hud-label" id="scene-kicker">CORNER 1 OF 6</span>
+      <span class="hud-big" id="scene-name">The Lantern Gate</span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">FOUND</span>
+      <span class="hud-big" id="found-count">0 / 7</span>
+    </div>
+    <div class="hud-cell hud-left">
+      <span class="hud-label">STILL HIDING</span>
+      <span class="hud-big" id="left-count">7 LEFT</span>
+    </div>
+    <div class="hud-cell hud-timer">
+      <span class="hud-label">MARKET CLOSES IN <b id="timer-text">2:30</b></span>
+      <span id="timer-track"><span id="timer-bar"></span></span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">HINTS</span>
+      <span class="hud-big" id="hint-count">&#9679;&#9679;&#9679;</span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">STREAK</span>
+      <span class="hud-big" id="streak-count">&times;0</span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">WRONG TAPS</span>
+      <span class="hud-big" id="mistake-count">0</span>
+    </div>
+  </section>
+
+  <section id="panels">
+    <figure class="panel" id="panel-left">
+      <figcaption><span class="panel-clock">7:04 PM</span><span class="panel-note">the market as it was</span></figcaption>
+      <canvas id="canvas-left" width="600" height="440"></canvas>
+    </figure>
+    <div id="versus" aria-hidden="true"><span>7<br>MIN<br>LATER</span></div>
+    <figure class="panel" id="panel-right">
+      <figcaption><span class="panel-clock">7:11 PM</span><span class="panel-note">something small has changed&hellip;</span></figcaption>
+      <canvas id="canvas-right" width="600" height="440"></canvas>
+    </figure>
+  </section>
+
+  <footer id="bottombar">
+    <div id="found-log">
+      <span id="found-log-label">CHANGES RUNG</span>
+      <div id="found-chips"><span class="chip chip-empty">nothing rung yet — click a change in either picture</span></div>
+    </div>
+    <div id="controls">
+      <div id="message" role="status">Find every change before the market closes. A wrong tap costs 5 seconds.</div>
+      <div id="buttons">
+        <button id="btn-hint" type="button">Hint (H)</button>
+        <button id="btn-pause" type="button">Pause (P)</button>
+        <button id="btn-restart" type="button">Restart corner (R)</button>
+        <button id="btn-mute" type="button">Sound on (M)</button>
+      </div>
+      <div id="keys-line">Mouse: click either picture &middot; Keyboard: arrows move the ring, Enter marks, H hint, P pause</div>
+    </div>
+  </footer>
+
+  <div id="overlay" hidden>
+    <div id="overlay-card"></div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
