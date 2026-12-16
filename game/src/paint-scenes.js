@@ -703,9 +703,9 @@ const PAINTERS = {
 };
 
 // Depth pass shared by every corner: warm pools of lamplight on the
-// ground, out-of-focus foreground lanterns framing the top corners, and a
-// fine grain, so both pictures read as one lamplit place worth studying.
-function paintDepthPass(ctx, t) {
+// ground and a fine grain, so both pictures read as one lamplit place
+// worth studying. Nothing here covers the pictures themselves.
+function paintDepthPass(ctx) {
   for (const [lx, ly, r] of [[120, 404, 130], [300, 420, 160], [480, 404, 130]]) {
     const pool = ctx.createRadialGradient(lx, ly, 8, lx, ly, r);
     pool.addColorStop(0, 'rgba(255,190,110,0.16)');
@@ -715,29 +715,52 @@ function paintDepthPass(ctx, t) {
     ctx.ellipse(lx, ly, r, r * 0.34, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.save();
-  ctx.globalAlpha = 0.5;
-  for (const [lx, colour] of [[-14, LANTERN_RED], [614, LANTERN_GOLD]]) {
-    const sway = Math.sin(t * 0.9 + lx) * 4;
-    strokeLine(ctx, lx, -10, lx + sway, 34, 'rgba(20,14,40,0.9)', 3);
-    paintLantern(ctx, lx + sway, 62, 34, colour, t);
-  }
-  ctx.restore();
   const rand = seededRandom(4242);
-  ctx.fillStyle = 'rgba(255,240,210,0.05)';
-  for (let i = 0; i < 260; i++) {
+  ctx.fillStyle = 'rgba(255,240,210,0.04)';
+  for (let i = 0; i < 130; i++) {
     ctx.fillRect(rand() * 600, rand() * 440, 1.6, 1.6);
   }
-  ctx.fillStyle = 'rgba(8,5,26,0.06)';
-  for (let i = 0; i < 200; i++) {
+  ctx.fillStyle = 'rgba(8,5,26,0.05)';
+  for (let i = 0; i < 100; i++) {
     ctx.fillRect(rand() * 600, rand() * 440, 1.8, 1.8);
+  }
+}
+
+// Extra lived-in detail for the emptier corners, kept clear of every
+// difference in scenes.js so the hunt stays fair.
+function paintCornerDetail(ctx, sceneId, t) {
+  if (sceneId === 'gate') {
+    // Shoppers drifting down the middle of the street.
+    paintPerson(ctx, 252, 392, 0.92, '#5a4a8a', '#d8c9a8');
+    paintPerson(ctx, 312, 402, 1.02, '#8a4a5a', null);
+    paintPerson(ctx, 362, 390, 0.88, '#3a6a7a', '#f2b134');
+    paintCrate(ctx, 196, 408, 44, 30);
+    paintJar(ctx, 408, 414, 13, LANTERN_JADE);
+  } else if (sceneId === 'teahouse') {
+    // Menu boards and potted plants along the facade.
+    paintSignBoard(ctx, 252, 306, 74, 40, 'JASMINE 6', '#3a2410', '#ffd98a', 13);
+    paintSignBoard(ctx, 340, 306, 74, 40, 'GINGER 7', '#3a2410', '#ffd98a', 13);
+    paintPlantPot(ctx, 206, 338, LANTERN_PINK);
+    paintPlantPot(ctx, 392, 338, LANTERN_GOLD);
+  } else if (sceneId === 'workshop') {
+    // Paper sheets pinned to the right wall, a tool shelf on the left.
+    for (const [px, py, colour] of [[486, 150, CREAM], [528, 146, '#f2d8a8'], [506, 196, '#e8eef2']]) {
+      fillRound(ctx, px, py, 34, 42, 3, colour);
+      strokeLine(ctx, px + 6, py + 12, px + 28, py + 12, 'rgba(90,60,30,0.55)', 2);
+      strokeLine(ctx, px + 6, py + 22, px + 24, py + 22, 'rgba(90,60,30,0.45)', 2);
+    }
+    fillRound(ctx, 36, 238, 96, 8, 3, '#6b4214');
+    paintJar(ctx, 58, 226, 11, LANTERN_RED);
+    paintJar(ctx, 86, 226, 11, LANTERN_TEAL);
+    paintJar(ctx, 114, 226, 11, LANTERN_GOLD);
   }
 }
 
 export function paintScene(ctx, sceneId, changedKeys, t) {
   ctx.clearRect(0, 0, 600, 440);
   PAINTERS[sceneId](ctx, changedKeys, t);
-  paintDepthPass(ctx, t);
+  paintCornerDetail(ctx, sceneId, t);
+  paintDepthPass(ctx);
   // A gentle vignette so both pictures feel like one lamplit place.
   const vignette = ctx.createRadialGradient(300, 210, 240, 300, 220, 430);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');
