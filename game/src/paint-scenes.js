@@ -702,9 +702,42 @@ const PAINTERS = {
   river: paintRiverSteps,
 };
 
+// Depth pass shared by every corner: warm pools of lamplight on the
+// ground, out-of-focus foreground lanterns framing the top corners, and a
+// fine grain, so both pictures read as one lamplit place worth studying.
+function paintDepthPass(ctx, t) {
+  for (const [lx, ly, r] of [[120, 404, 130], [300, 420, 160], [480, 404, 130]]) {
+    const pool = ctx.createRadialGradient(lx, ly, 8, lx, ly, r);
+    pool.addColorStop(0, 'rgba(255,190,110,0.16)');
+    pool.addColorStop(1, 'rgba(255,190,110,0)');
+    ctx.fillStyle = pool;
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, r, r * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  for (const [lx, colour] of [[-14, LANTERN_RED], [614, LANTERN_GOLD]]) {
+    const sway = Math.sin(t * 0.9 + lx) * 4;
+    strokeLine(ctx, lx, -10, lx + sway, 34, 'rgba(20,14,40,0.9)', 3);
+    paintLantern(ctx, lx + sway, 62, 34, colour, t);
+  }
+  ctx.restore();
+  const rand = seededRandom(4242);
+  ctx.fillStyle = 'rgba(255,240,210,0.05)';
+  for (let i = 0; i < 260; i++) {
+    ctx.fillRect(rand() * 600, rand() * 440, 1.6, 1.6);
+  }
+  ctx.fillStyle = 'rgba(8,5,26,0.06)';
+  for (let i = 0; i < 200; i++) {
+    ctx.fillRect(rand() * 600, rand() * 440, 1.8, 1.8);
+  }
+}
+
 export function paintScene(ctx, sceneId, changedKeys, t) {
   ctx.clearRect(0, 0, 600, 440);
   PAINTERS[sceneId](ctx, changedKeys, t);
+  paintDepthPass(ctx, t);
   // A gentle vignette so both pictures feel like one lamplit place.
   const vignette = ctx.createRadialGradient(300, 210, 240, 300, 220, 430);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');

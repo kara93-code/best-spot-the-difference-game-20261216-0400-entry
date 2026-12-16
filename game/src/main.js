@@ -26,6 +26,7 @@ const elements = {
   mistakeCount: document.getElementById('mistake-count'),
   message: document.getElementById('message'),
   foundChips: document.getElementById('found-chips'),
+  lensButton: document.getElementById('btn-lens'),
   hintButton: document.getElementById('btn-hint'),
   pauseButton: document.getElementById('btn-pause'),
   restartButton: document.getElementById('btn-restart'),
@@ -41,6 +42,12 @@ let campaign = createCampaign();
 startScene(campaign, 0);
 
 const pointer = { x: -100, y: -100, inside: false };
+let lensOn = false;
+const lensBuffers = [document.createElement('canvas'), document.createElement('canvas')];
+for (const buffer of lensBuffers) {
+  buffer.width = PICTURE_WIDTH;
+  buffer.height = PICTURE_HEIGHT;
+}
 const reticle = { x: PICTURE_WIDTH / 2, y: PICTURE_HEIGHT / 2, visible: false };
 let paused = false;
 let overlayShownFor = null;
@@ -184,12 +191,62 @@ function paintPointerRings(ctx) {
   }
 }
 
-function paintPicture(canvas, changed, t) {
+// The magnifier lens: a brass-rimmed circle that shows the picture at
+// twice size around the pointer (or the keyboard ring), mirrored on both
+// panels so a small change can be inspected before committing a tap.
+function paintLens(ctx, buffer) {
+  if (!lensOn || campaign.scene.phase !== 'playing' || paused) return;
+  const focus = pointer.inside ? pointer : reticle.visible ? reticle : null;
+  if (!focus) return;
+  const radius = 86;
+  const zoom = 2;
+  const cx = Math.max(radius - 18, Math.min(PICTURE_WIDTH - radius + 18, focus.x));
+  const cy = Math.max(radius - 18, Math.min(PICTURE_HEIGHT - radius + 18, focus.y));
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#1a1436';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.clip();
+  ctx.drawImage(
+    buffer,
+    focus.x - radius / zoom, focus.y - radius / zoom, (radius * 2) / zoom, (radius * 2) / zoom,
+    cx - radius, cy - radius, radius * 2, radius * 2,
+  );
+  ctx.restore();
+  ctx.strokeStyle = '#c9973f';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,243,214,0.85)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,217,138,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 12, cy);
+  ctx.lineTo(cx + 12, cy);
+  ctx.moveTo(cx, cy - 12);
+  ctx.lineTo(cx, cy + 12);
+  ctx.stroke();
+}
+
+function paintPicture(canvas, changed, t, buffer) {
+  const bufferCtx = buffer.getContext('2d');
+  paintScene(bufferCtx, campaign.scene.scene.id, changed, t);
+  paintHintPulse(bufferCtx, t);
+  paintFoundMarkers(bufferCtx, t);
+  paintWrongMarks(bufferCtx, t);
   const ctx = canvas.getContext('2d');
-  paintScene(ctx, campaign.scene.scene.id, changed, t);
-  paintHintPulse(ctx, t);
-  paintFoundMarkers(ctx, t);
-  paintWrongMarks(ctx, t);
+  ctx.clearRect(0, 0, PICTURE_WIDTH, PICTURE_HEIGHT);
+  ctx.drawImage(buffer, 0, 0);
+  paintLens(ctx, buffer);
   paintPointerRings(ctx);
 }
 
@@ -198,8 +255,8 @@ function frame(frameTime) {
   lastFrame = frameTime;
   const t = nowSeconds();
   if (!paused) tickHunt(campaign, dt);
-  paintPicture(elements.canvasLeft, new Set(), t);
-  paintPicture(elements.canvasRight, changedKeys(campaign), t);
+  paintPicture(elements.canvasLeft, new Set(), t, lensBuffers[0]);
+  paintPicture(elements.canvasRight, changedKeys(campaign), t, lensBuffers[1]);
   refreshHud();
   syncOverlay();
   requestAnimationFrame(frame);
@@ -252,6 +309,16 @@ function togglePause() {
   syncOverlay();
 }
 
+function toggleLens() {
+  lensOn = !lensOn;
+  elements.lensButton.textContent = lensOn ? 'Lens on (Z)' : 'Lens (Z)';
+  elements.lensButton.classList.toggle('button-on', lensOn);
+}
+
+elements.lensButton.addEventListener('click', () => {
+  sounds.wake();
+  toggleLens();
+});
 elements.hintButton.addEventListener('click', () => {
   sounds.wake();
   if (useHint(campaign, nowSeconds())) sounds.hint();
@@ -291,7 +358,8 @@ elements.overlayCard.addEventListener('click', (event) => {
 
 window.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
-  if (key === 'h') elements.hintButton.click();
+  if (key === 'z') toggleLens();
+  else if (key === 'h') elements.hintButton.click();
   else if (key === 'p' || key === 'escape') togglePause();
   else if (key === 'r') elements.restartButton.click();
   else if (key === 'm') elements.muteButton.click();
@@ -323,6 +391,7 @@ window.LANTERN_ROW = {
       found: [...hunt.found],
       differences: hunt.scene.differences.map(({ key, x, y, r }) => ({ key, x, y, r })),
       timeLeft: hunt.timeLeft,
+      lensOn,
       scenes: SCENES.length,
     };
   },

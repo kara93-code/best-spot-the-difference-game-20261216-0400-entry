@@ -251,13 +251,14 @@ body {
   color: #ffe2ae;
 }
 
-#buttons { margin: 5px 0 4px; display: flex; gap: 7px; justify-content: flex-end; }
+#buttons { margin: 5px 0 4px; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
 
 #buttons button, .overlay-button {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: bold;
-  padding: 7px 14px;
+  padding: 7px 11px;
+  white-space: nowrap;
   border-radius: 9px;
   border: 1px solid #ffb054;
   background: linear-gradient(180deg, #6b4214, #4a2c0c);
@@ -267,6 +268,11 @@ body {
 
 #buttons button:hover, .overlay-button:hover { background: linear-gradient(180deg, #85551c, #5a3810); }
 #buttons button:disabled { opacity: 0.42; cursor: default; }
+#buttons button.button-on {
+  background: linear-gradient(180deg, #2e7a5a, #1d5a40);
+  border-color: #7ee0b2;
+  color: #eafff2;
+}
 
 #keys-line { font-size: 12px; color: #a99bd6; }
 
